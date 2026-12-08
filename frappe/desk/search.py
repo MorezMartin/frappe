@@ -650,14 +650,20 @@ def _normalize_awesomebar_result(item) -> dict | None:
 
 @frappe.whitelist()
 def get_link_title(doctype: str, docname: str | int):
+	# GATE-LINK-TITLE-FALLBACK-OK
+	# `title_field` peut etre vide sur un enregistrement donne (CRM Deal B2C :
+	# organization = None). Renvoyer None faisait apparaitre le controle Link
+	# comme VIDE alors que la valeur etait bien en base. On retombe sur docname.
 	meta = frappe.get_meta(doctype)
 
-	if meta.show_title_field_in_link:
+	if meta.show_title_field_in_link and meta.title_field:
 		try:
 			doc = frappe.get_lazy_doc(doctype, docname)
 			is_title_permitted = meta.title_field in get_permitted_fields(doctype)
 			if is_title_permitted and has_permission(doctype, "select", doc, print_logs=False):
-				return doc.get(meta.title_field)
+				titre = doc.get(meta.title_field)
+				if titre:
+					return titre
 		except frappe.DoesNotExistError:
 			frappe.clear_last_message()
 
