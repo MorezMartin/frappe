@@ -135,7 +135,9 @@ frappe.request.call = function (opts) {
 			opts.error_callback && opts.error_callback();
 		},
 		403: function (xhr) {
-			if (frappe.request.handle_session_expiry(xhr.responseJSON)) return;
+			// session-expired-fix: un 403 est un refus de permission, pas une
+			// session morte. Le serveur pose session_expired=1 sur un vrai 401.
+			if (xhr.responseJSON?.session_expired && frappe.request.handle_session_expiry(xhr.responseJSON)) return;
 			if (xhr.responseJSON && xhr.responseJSON._error_message) {
 				frappe.msgprint({
 					title: __("Not permitted"),
@@ -451,7 +453,9 @@ frappe.request.cleanup = function (opts, r) {
 	if (opts.freeze) frappe.dom.unfreeze();
 
 	if (r) {
-		if (frappe.request.handle_session_expiry(r)) return;
+		// session-expired-fix: idem ici — cleanup() est appele par le .fail()
+		// de jQuery et par socketio, hors du handler 403.
+		if (r.session_expired && frappe.request.handle_session_expiry(r)) return;
 
 		// error handlers
 		let global_handlers = frappe.request.error_handlers[r.exc_type] || [];
