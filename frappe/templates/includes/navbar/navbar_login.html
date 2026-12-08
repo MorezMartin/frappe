@@ -1,26 +1,24 @@
+{# GATE-ACCOUNT-MENU-V2: connecte -> avatar (photo ou initiales) remplacant le bouton Connexion + dropdown {Desk?, Mon compte, Deconnexion} ; anonyme -> « Connexion » #}
+{% from "frappe/templates/includes/avatar_macro.html" import avatar %}
 <!-- post login tools -->
 {% if not only_static %}
 
 	{% if frappe.session.user != 'Guest' %}
-	<li class="nav-item dropdown logged-in" id="website-post-login" data-label="website-post-login" style="display: none">
-		<a href="#" class="nav-link nav-avatar" data-toggle="dropdown">
-			<span class="user-image-wrapper"></span>
+	<li class="nav-item dropdown logged-in" id="website-post-login" data-label="website-post-login">
+		<a href="#" class="nav-link nav-avatar dropdown-toggle btn-account-menu" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+			<span class="user-image-wrapper">{{ avatar(frappe.session.user, size="avatar-medium") }}</span>
 		</a>
 		<ul class="dropdown-menu dropdown-menu-right" role="menu">
-			{%- for child in post_login -%}
-			{%- if child.url -%}
-			<a class="dropdown-item" href="{{ child.url | abs_url }}"  {% if child.open_in_new_tab %} target="_blank" {% endif %} rel="nofollow">
-				{{ child.label }}
-			</a>
-			{%- endif -%}
-			{%- endfor -%}
-			<a class="dropdown-item switch-to-desk hidden" href="/desk">{{ _('Switch To Desk') }}</a>
-			<a class="dropdown-item apps hidden" href="/apps">{{ _('Apps') }}</a>
+			{% if desk_access %}
+			<a class="dropdown-item" href="/desk">{{ _("Desk") }}</a>
+			{% endif %}
+			<a class="dropdown-item" href="/me">{{ _("My Account") }}</a>
+			<a class="dropdown-item" href="/logout?redirect-to=/">{{ _("Log out") }}</a>
 		</ul>
 	</li>
 	{% endif %}
 
-	{% if not hide_login %}
+	{% if not hide_login and frappe.session.user == 'Guest' %}
 	<li class="nav-item">
 		<a class="nav-link btn-login-area" href="/login">{{ _("Login") }}</a>
 	</li>
