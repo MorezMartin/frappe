@@ -353,3 +353,18 @@ h5.modal-title {
 .no-result {
 	min-height: #{"calc(100vh - 284px)"};
 }
+
+/* GATE-CART-DELIVERY-LABEL — panier /cart.
+   frappe.ui.form.make_control (webshop templates/pages/cart.js,
+   bind_change_delivery_date) emet, via
+   frappe/public/js/frappe/form/controls/base_control.js:17, un
+   <span class="tooltip-content"> portant le FIELDNAME brut. Ce span n'est
+   masque que par le CSS du desk (public/scss/desk/form.scss:3, absent de ce
+   bundle) ou sous [data-doctype="Web Form"] (web_form.scss:22). Sur /cart il
+   s'affichait donc en clair sous le champ date : « delivery_date ».
+   Regle unique, scopee au conteneur du champ de livraison : le libelle traduit
+   et les autres libelles du panier sont intacts, le champ reste en place cote
+   donnees. */
+#delivery_date .frappe-control > .tooltip-content {
+	display: none !important;
+}
