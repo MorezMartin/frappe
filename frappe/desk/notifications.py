@@ -280,6 +280,19 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 	}
 
 	for d in unique(items):
+		# GATE-OPEN-COUNT-PERM-FIX: ignorer un doctype fantome. Un dashboard
+		# peut referencer un doctype dont l'app a ete desinstallee (ex. Item
+		# Standard Cost) : frappe.get_meta() leve DoesNotExistError et fait
+		# tomber tout get_open_count(). Cette garde doit passer AVANT
+		# has_permission(), qui appelle get_meta() et echoue de la meme facon.
+		if not frappe.db.exists("DocType", d):
+			continue
+		# GATE-OPEN-COUNT-PERM-FIX: ne pas interroger un doctype lie que
+		# l'utilisateur n'a pas le droit de lire. Sans cette garde, le
+		# PermissionError de frappe.get_all() fait echouer TOUT get_open_count()
+		# et casse l'ouverture du document (403 cote client).
+		if not frappe.has_permission(d, "read"):
+			continue
 		internal_link_for_doctype = links.get("internal_links", {}).get(d) or links.get(
 			"internal_and_external_links", {}
 		).get(d)
