@@ -255,6 +255,13 @@ def get_website_settings(context=None):
 
 	context["hide_login"] = settings.hide_login
 
+	# GATE-ACCOUNT-MENU: visibilite "Desk" calculee cote serveur, jamais en JS.
+	# is_system_user() lit User.user_type == "System User" (cache) ; un Website
+	# User standard n'a pas acces au desk et ne doit pas voir l'entree "Desk".
+	from frappe.permissions import is_system_user
+
+	context["desk_access"] = frappe.session.user != "Guest" and is_system_user()
+
 	if settings.splash_image:
 		context["splash_image"] = settings.splash_image
 

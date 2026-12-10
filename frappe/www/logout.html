@@ -5,7 +5,18 @@
 {% block page_content %}
 <script>
 	window.onload = function () {
-		frappe.logout()
-	}
+		// GATE-ACCOUNT-MENU: honorer ?redirect-to=/ (menu "Mon compte" -> "/").
+		// Sans parametre, comportement Frappe inchange (retour sur /login).
+		var redirect_to = new URLSearchParams(window.location.search).get("redirect-to");
+		frappe.call({
+			method: "logout",
+			callback: function (r) {
+				if (r.exc) {
+					return;
+				}
+					window.location.href = redirect_to || "/login";
+				},
+		});
+	};
 </script>
 {% endblock %}
