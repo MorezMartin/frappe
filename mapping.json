@@ -1,0 +1,400 @@
+{
+  "chantier": "patches-frappe",
+  "repo": "MorezMartin/frappe",
+  "branche_forge": "forge/patches-frappe",
+  "branche_base": "build/v16-mail-61",
+  "base_sha": "ec072a4a6e033d2bef7d34e5508196cf93b4eb29",
+  "contrat": "/opt/data/workspaces/shared-code/.gate/criteria-patches-frappe.md",
+  "criteria_sha256": "74bac66e5e68a49d85ada53c51395e1c8ee71ad87913921797ce28089748c85e",
+  "referentiel_lecture_seule": "/opt/data/profiles/athena/cache/scratch/k8s-merge-79d/frappe/image",
+  "commits_retenus": 8,
+  "patchs": [
+    {
+      "fichier": "account_menu_dropdown_fix.py",
+      "cible": "apps/frappe (navbar_login.html, website_settings.py, www/logout.html)",
+      "decision": "retenu (frappe)",
+      "raison": "toutes ses ecritures sont sous apps/frappe/ ; applique dans l'ordre du Dockerfile",
+      "commit": "714d5c80060f108d622ea626bfd0fbdb797b10e5",
+      "marqueur_gate": "GATE-ACCOUNT-MENU-V2",
+      "sha256_source": "75d1b91a0a79b0a7fdb6ee3f31c8fec16e87b3d53a222de561940b99f782c685"
+    },
+    {
+      "fichier": "calendar_like_fix.py",
+      "cible": "apps/erpnext/erpnext/selling/doctype/sales_order/sales_order.py",
+      "decision": "autre paquet (erpnext)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "36fefbaf6d052f42d9bd1aa2ac5b2b50c255a63cd74ec83df8561394fd44abce"
+    },
+    {
+      "fichier": "cart_delivery_label_fix.py",
+      "cible": "apps/frappe/frappe/public/scss/website/index.scss",
+      "decision": "retenu (frappe)",
+      "raison": "toutes ses ecritures sont sous apps/frappe/ ; applique dans l'ordre du Dockerfile",
+      "commit": "50a0d643ddee27cfe99b437544ce4b73deacb756",
+      "marqueur_gate": "GATE-CART-DELIVERY-LABEL",
+      "sha256_source": "1e8214989e40033dbf1c7e50d673dbb50e40befe51669e9ddc7f00935f66a357"
+    },
+    {
+      "fichier": "check_assets.py",
+      "cible": "n/a",
+      "decision": "non-importable",
+      "raison": "porte de coherence assets au build (script de verification) — aucune cible applicative",
+      "sha256_source": "a29c754ae98d1bbc3b2b82eb4ff9bb7c377e406edb60a709e56df76513ccbd16"
+    },
+    {
+      "fichier": "checkout_address_return_fix.py",
+      "cible": "apps/frappe (web_form.py + web_form.js) + apps/webshop (cart.js, cart.py, 3 templates)",
+      "decision": "reporte a l'arbitre (multi-apps indivisible)",
+      "raison": "Patch multi-apps indivisible : apply_all() ecrit 2 fichiers frappe + 5 fichiers webshop et les gates de fin de script assertent le contenu webshop (cart.py, cart.js, cart_address.html). Importer le seul effet frappe exigerait de modifier le patcher (interdit). Effet frappe documente : success_url du Web Form pilotee par `redirect-to` (whitelist chemin absolu) + substitution {name} cote JS web_form.js. Import reporte a l'arbitre architecte.",
+      "sha256_source": "77615f8e01b5a24998247cbebb5125202189a6d0083e1bb3f0c8de7ab61ad0b6"
+    },
+    {
+      "fichier": "checkout_billing_address_fix.py",
+      "cible": "apps/webshop/.../cart.py + apps/erpnext/.../accounts_controller.py",
+      "decision": "autre paquet (webshop + erpnext)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "5492e0a0b7efc0ee5e9bb0f3141bea37f3479ea716cef4737c6df10b80d0cb5e"
+    },
+    {
+      "fichier": "contact_crm_dynamic_link_fix.py",
+      "cible": "apps/crm/crm/api/contact.py + hooks.py",
+      "decision": "autre paquet (crm)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "f9baa0d75f3ca6f8a362381009d82b1cc2869d92a434027bd277c8b81e7b9af2"
+    },
+    {
+      "fichier": "crm_bulk_delete_feedback_fix.py",
+      "cible": "apps/crm/crm/api/doc.py + frontend Vue",
+      "decision": "autre paquet (crm)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "7eaacb720425d78549ea2e12fa6bcdf7e0e7d34a915eb762745eaaa2889285da"
+    },
+    {
+      "fichier": "crm_deal_lead_fix.py",
+      "cible": "n/a",
+      "decision": "hors-perimetre",
+      "raison": "patcher crm absent du Dockerfile compagnon (non applique par le build) — non importable ici, a traiter avec le paquet crm",
+      "sha256_source": "fc436957c42ff986a309f3858099d0893047ca297161fee39a5d843d71832f88"
+    },
+    {
+      "fichier": "crm_deal_unlink_fix.py",
+      "cible": "apps/crm/crm/deal_unlink.py + hooks.py",
+      "decision": "autre paquet (crm)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "41f643c0191a5d848fc02c80f22ff93140367afa29ad0f4e21656c72113656f6"
+    },
+    {
+      "fichier": "crm_lead_email_deal_fix.py",
+      "cible": "n/a",
+      "decision": "hors-perimetre",
+      "raison": "patcher crm (touche aussi frappe/email/receive.py) absent du Dockerfile compagnon (non applique par le build)",
+      "sha256_source": "6f7d5109660383b55f954f85f4a331739960873b29da43e204f57cfce98044c2"
+    },
+    {
+      "fichier": "crm_org_hierarchy_fix.py",
+      "cible": "apps/crm/crm/permissions/org_hierarchy.py",
+      "decision": "autre paquet (crm)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "a85908c6b5b8d13efcd4a9354a8e50ca10262d50ea948670d0770fc1ce443f8c"
+    },
+    {
+      "fichier": "crm_spam_chain_fix.py",
+      "cible": "n/a",
+      "decision": "hors-perimetre",
+      "raison": "patcher crm absent du Dockerfile compagnon (non applique par le build)",
+      "sha256_source": "8e7ce5e7a70cf03a81453b369801200ab7f256e9ab05d57019d56e7e190b3d85"
+    },
+    {
+      "fichier": "crm_unlink_api_fix.py",
+      "cible": "apps/crm/crm/api/doc.py",
+      "decision": "autre paquet (crm)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "e65a76a9d343d3fcacc5faf39395d06d8df9722878064fe48f09446658120bd4"
+    },
+    {
+      "fichier": "einvoicing_failed_flow.py",
+      "cible": "overlay doctype/einvoicing_failed_flow",
+      "decision": "autre paquet (erpnext_einvoicing)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "9f3b401b3aa33ff12b5fa24f03b03b09f96622970767e9de762879e34f9aa590"
+    },
+    {
+      "fichier": "facturx.py",
+      "cible": "overlay utils/facturx.py",
+      "decision": "autre paquet (erpnext_einvoicing)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "b870e41795cd26cdfcfbd7c80005d192bb6ae867072c8e1068d1dd3288a3e11f"
+    },
+    {
+      "fichier": "gevent_patch.py",
+      "cible": "n/a",
+      "decision": "non-importable",
+      "raison": "monkey-patch runtime gevent (parite prod), pas un correctif de code applicatif",
+      "sha256_source": "d53cfcabd96b7baf384a69fe976136073f5dd491ea8f14130cff04c472e4cd5f"
+    },
+    {
+      "fichier": "guest_cookie_fix.py",
+      "cible": "apps/frappe/frappe/auth.py",
+      "decision": "retenu (frappe)",
+      "raison": "toutes ses ecritures sont sous apps/frappe/ ; applique dans l'ordre du Dockerfile",
+      "commit": "684dfee655d29dc783b8191e54ec70f2284182e1",
+      "marqueur_gate": "GATE-GUEST-COOKIE-FIX",
+      "sha256_source": "4aeb26fc2fe48288c5481f8aa05d8e4c05d20fb5218f315b691d7f8f3af8b17e"
+    },
+    {
+      "fichier": "item_tax_map_v15_fix.py",
+      "cible": "apps/erpnext/erpnext/stock/get_item_details.py",
+      "decision": "autre paquet (erpnext)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "2ad3b5c2ab2f46093115cfcd2b42706033b0e8fc083fec64f0b6f08607409d68"
+    },
+    {
+      "fichier": "link_title_fallback_fix.py",
+      "cible": "apps/frappe/frappe/desk/search.py",
+      "decision": "retenu (frappe)",
+      "raison": "toutes ses ecritures sont sous apps/frappe/ ; applique dans l'ordre du Dockerfile",
+      "commit": "c196bcdb6dd3ca0fe2d2d8cbdbecdf790b6fbe02",
+      "marqueur_gate": "GATE-LINK-TITLE-FALLBACK-OK",
+      "sha256_source": "bcefabc38fff9cd802934e9290ed499188c0bbb2fe63a992fd1103f6e3729e9d"
+    },
+    {
+      "fichier": "mail_locale_fix.py",
+      "cible": "n/a",
+      "decision": "hors-perimetre",
+      "raison": "cible apps/mail/mail/stalwart/account.py : app mail hors des paquets declared (frappe/webshop/suite/erpnext) et hors du repo MorezMartin/frappe",
+      "sha256_source": "c1c466d6fa251de7eda7a8f2c3001e6011b91771dcc37d9d4691547587484204"
+    },
+    {
+      "fichier": "open_count_perm_fix.py",
+      "cible": "apps/frappe/frappe/desk/notifications.py",
+      "decision": "retenu (frappe)",
+      "raison": "toutes ses ecritures sont sous apps/frappe/ ; applique dans l'ordre du Dockerfile",
+      "commit": "687ffba499c433c71ba114c6535508f051eff79c",
+      "marqueur_gate": "GATE-OPEN-COUNT-PERM-FIX",
+      "sha256_source": "812a474f124bedf7dd8f061ccef435c04fc8e9744763d683dc90e6e78a7b3d83"
+    },
+    {
+      "fichier": "party_name_not_wiped_fix.py",
+      "cible": "apps/erpnext (party.js + quotation.js)",
+      "decision": "autre paquet (erpnext)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "8de50b12f8094c6c0bdfa2ef6560f0feb805332594c0b5c1c2216f069f177133"
+    },
+    {
+      "fichier": "party_name_query_reset_fix.py",
+      "cible": "n/a",
+      "decision": "hors-perimetre",
+      "raison": "patcher erpnext (+ frappe/client.py) absent du Dockerfile compagnon (non applique par le build)",
+      "sha256_source": "c7441a58e2bfa769372ced0398c218b31e126c8f0bc505441c38c0e2099e2118"
+    },
+    {
+      "fichier": "payment_request_email_portal_fix.py",
+      "cible": "apps/erpnext/.../payment_request/payment_request.py",
+      "decision": "autre paquet (erpnext)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "75d896de6affb6e14d134f85051da9424cc2796a1e7f9f84a0a0797d91ac37c2"
+    },
+    {
+      "fichier": "payment_request_portal_fix.py",
+      "cible": "apps/erpnext/.../payment_request/payment_request.py",
+      "decision": "autre paquet (erpnext)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "4e59a6255518563f1b2f5038bfed3eb4b10b5a250d9e06450472ed18bdd9a139"
+    },
+    {
+      "fichier": "payment_request_subs_portal_fix.py",
+      "cible": "apps/erpnext/.../payment_request/payment_request.py",
+      "decision": "autre paquet (erpnext)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "388dfe3e1a5d62f6410806fe316295f2b85e592f54ed644a5e819a53236c3ce6"
+    },
+    {
+      "fichier": "payment_terms_cf_france_fix.py",
+      "cible": "apps/erpnext_france/erpnext_france/fixtures/custom_field.json",
+      "decision": "autre paquet (erpnext_france)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "38bfa61e4f01db8493e177095e53434b7c3f4bd91cb5d21bc7e28a3e5d4d2cca"
+    },
+    {
+      "fichier": "payment_terms_delivery_fix.py",
+      "cible": "apps/erpnext/... + apps/erpnext_france/...",
+      "decision": "autre paquet (erpnext + erpnext_france)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "474cd32d8e5e20a4c7d5fe5f4f0dde7a3dc5972bfec227657c352b016c4d4670"
+    },
+    {
+      "fichier": "perm_cond_parens_fix.py",
+      "cible": "apps/frappe/frappe/desk/reportview.py",
+      "decision": "retenu (frappe)",
+      "raison": "toutes ses ecritures sont sous apps/frappe/ ; applique dans l'ordre du Dockerfile",
+      "commit": "d1555292fcb7e2a571ed94548cbd1e64e1455ae8",
+      "marqueur_gate": "GATE-PERM-COND-PARENS-FIX",
+      "sha256_source": "ee2a295fad025b2833e62f8f5026b000f03148d43da531140a0374b07766beed"
+    },
+    {
+      "fichier": "purge_asset_cache.py",
+      "cible": "n/a",
+      "decision": "non-importable",
+      "raison": "outil ops de purge du cache Redis assets (post-deploiement) — aucune cible applicative",
+      "sha256_source": "0399b72da22963e205591ae5daf0e310f1b72a121b08f23e811b185c94e6b38e"
+    },
+    {
+      "fichier": "quotation_party_name_fix.py",
+      "cible": "apps/erpnext/selling/doctype/quotation/quotation.js",
+      "decision": "autre paquet (erpnext)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "d4dbd149d08852b8d886389c412617c36cc8d08003788be5f36153cf2d04660a"
+    },
+    {
+      "fichier": "quotation_url_encode_fix.py",
+      "cible": "apps/crm/crm/fcrm/doctype/erpnext_crm_settings/erpnext_crm_settings.py",
+      "decision": "autre paquet (crm)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "d678e23804f35e72270144d18a8c041d801610120786763fb81dad77be39c666"
+    },
+    {
+      "fichier": "quotation_url_order_fix.py",
+      "cible": "apps/crm/crm/fcrm/doctype/erpnext_crm_settings/erpnext_crm_settings.py",
+      "decision": "autre paquet (crm)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "5e4dffd673de6e6bd89877e2ef23d9ad8f2e82eb5f74b7a06c4f49e6e1f77b8b"
+    },
+    {
+      "fichier": "rebuild_js.sh",
+      "cible": "n/a",
+      "decision": "non-importable",
+      "raison": "script de build assets (rebuild js/css) — aucune cible applicative",
+      "sha256_source": "7bac3d71db5c571e2c2fdb93c43f1424cf9c9049c65430355f0a888103bcbaec"
+    },
+    {
+      "fichier": "sales_order_hr_sort_fix.py",
+      "cible": "apps/hrms/hrms/hr/report/sales_order_hr/sales_order_hr.py",
+      "decision": "autre paquet (hrms)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "982964c483f88dd64a265ebe28fd2a7df590342609e16bd4f960b6ca830ca0ff"
+    },
+    {
+      "fichier": "search_link_perm_fix.py",
+      "cible": "apps/frappe/frappe/desk/search.py + frappe/client.py",
+      "decision": "retenu (frappe)",
+      "raison": "toutes ses ecritures sont sous apps/frappe/ ; applique dans l'ordre du Dockerfile",
+      "commit": "1903ba0062e5a8653a66638eaef78f5f6501f6a9",
+      "marqueur_gate": "GATE-SEARCH-LINK-PERM-FIX",
+      "sha256_source": "8c1c406179ddfc55ddcee0a86d8f6ef6356ed6fbe870ca977d733e39b492ef30"
+    },
+    {
+      "fichier": "session_expired_fix.py",
+      "cible": "apps/frappe/frappe/public/js/frappe/request.js",
+      "decision": "retenu (frappe)",
+      "raison": "toutes ses ecritures sont sous apps/frappe/ ; applique dans l'ordre du Dockerfile",
+      "commit": "d9543b287bbddc05cdc84cc1710c93443d311a4b",
+      "marqueur_gate": "session-expired-fix",
+      "sha256_source": "7d8c039b75c9cae86edae068bc802996ad7d5bf0fb24ba37b72ca5be8f597f48"
+    },
+    {
+      "fichier": "shipping_address_free_fix.py",
+      "cible": "apps/erpnext/.../accounts_controller.py + JS",
+      "decision": "autre paquet (erpnext)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "35c9ee01eaf032e9073d8ae4f2f7aa0d39b9469244f9b86b0bea72fa088275f8"
+    },
+    {
+      "fichier": "so_timesheet_sort_fix.py",
+      "cible": "apps/erpnext/.../sales_order_timesheet_detail.py",
+      "decision": "autre paquet (erpnext)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "6dad660d92726f0f246719574a06ed1cca91503fe9573d7b21f9ae965a34c93e"
+    },
+    {
+      "fichier": "stripe_checkout_swap_fix.py",
+      "cible": "apps/payments/payments/templates/pages/stripe_checkout.py",
+      "decision": "autre paquet (payments)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "e929c1457a3e1fb91f9d9c69959093ef711732b9eda92af1a4e6770f5997d860"
+    },
+    {
+      "fichier": "suite_cloud_mail_stubs.py",
+      "cible": "apps/suite_cloud/suite_cloud/mail/doctype (stubs)",
+      "decision": "autre paquet (suite)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "4a21f0caca0c7ae19eda782041369cbb381b35db4932dbd670a78aa16d886ebd"
+    },
+    {
+      "fichier": "suite_homepage_fix.py",
+      "cible": "apps/suite/suite/hooks.py",
+      "decision": "autre paquet (suite)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "8cbf0248b32bf552e0ed41f09dc132a6add1bd4d48a7f41fd455ecfdc4b1d34c"
+    },
+    {
+      "fichier": "suite_mail_reverse_stubs.py",
+      "cible": "apps/suite/suite/mail/doctype (stubs)",
+      "decision": "autre paquet (suite)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "a5833c0f969176dc61dd0996cbaf06bcab14709a6ac356744e866ccc738c4a90"
+    },
+    {
+      "fichier": "suite_mail_stubs.py",
+      "cible": "apps/suite/suite/mail/doctype (stubs)",
+      "decision": "autre paquet (suite)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "44da0be3a62a6622d70e46be33fef6b150832cc71bf4f208d1325c4b48906c09"
+    },
+    {
+      "fichier": "suite_website_user_guard_fix.py",
+      "cible": "apps/frappe/frappe/apps.py + apps/suite (hooks.py, api/account.py, suite_core/desk_access.py, www/suite.py)",
+      "decision": "reporte a l'arbitre (multi-apps indivisible)",
+      "raison": "Patch multi-apps indivisible : main() reecrit 5 fichiers dont 4 sous apps/suite et un sous apps/frappe (get_default_path() renvoie None pour un utilisateur website). Les appels sont chaines et echouent si suite est absent ; l'extraire demanderait de modifier le patcher (interdit). Effet frappe documente : apps/frappe/frappe/apps.py, marqueur GATE-WEBSITE-USER-SUITE. Import reporte a l'arbitre architecte.",
+      "sha256_source": "c65d86adada66eac725fc954a941ccf1eb115e45771c3c516bfc68fa261ac0d8"
+    },
+    {
+      "fichier": "superpdp_provider.py",
+      "cible": "overlay providers/super_pdp_provider.py",
+      "decision": "autre paquet (erpnext_einvoicing)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "a23522a64750a348d29b223f8af963e7606a1cf584d436118c9561e2daedb1a2"
+    },
+    {
+      "fichier": "test_account_menu_dropdown_fix.py",
+      "cible": "n/a",
+      "decision": "non-importable",
+      "raison": "test du patcher account_menu (fichier test_*, non reference par le Dockerfile) — non importable",
+      "sha256_source": "19c4db78e1148ad5dce00f4fb10b367b7363c42d00977fd6efcd28b25a7d6b2f"
+    },
+    {
+      "fichier": "timesheet_location_fix.py",
+      "cible": "apps/erpnext/projects/doctype/timesheet*/",
+      "decision": "autre paquet (erpnext)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "bd3f3c36cc741c06ee65d63c5fcdaf74cfdd13dbf9ce973f20da21e93304501a"
+    },
+    {
+      "fichier": "uom_star_fix.py",
+      "cible": "apps/erpnext/templates/print_formats/includes/item_table_qty.html",
+      "decision": "autre paquet (erpnext)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "0f6d6d033ed836d0d85aabc601a37b72e14ccfa83b6e99ac1e1c719f82a38ba5"
+    },
+    {
+      "fichier": "webshop_delivery_date_fix.py",
+      "cible": "apps/webshop/.../cart.js + shopping_cart/cart.py",
+      "decision": "autre paquet (webshop)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "850ef51d4b49002d7cb59d4314cd2f86eef2d61bffee43814b7497ea3375980d"
+    },
+    {
+      "fichier": "webshop_place_order_fix.py",
+      "cible": "apps/webshop/webshop/shopping_cart/cart.py",
+      "decision": "autre paquet (webshop)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "9c412f5940b3538062cdda015f51ab96d721af6f763d009dc3a5e14a4b7820eb"
+    },
+    {
+      "fichier": "website_party_relink_fix.py",
+      "cible": "apps/erpnext/erpnext/portal/utils.py",
+      "decision": "autre paquet (erpnext)",
+      "raison": "fichiers cibles hors apps/frappe/ — import interdit dans ce chantier",
+      "sha256_source": "ea8b9e49573d7b6a0b507264b2cf4710261962e038bfd2385774e543e1ce22d1"
+    }
+  ]
+}
