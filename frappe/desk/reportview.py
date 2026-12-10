@@ -1069,7 +1069,11 @@ def get_filters_cond(doctype, filters, conditions, ignore_permissions=None, with
 
 		if with_match_conditions:
 			if match_cond := engine.build_match_conditions():
-				conditions.append(match_cond)
+				# GATE-PERM-COND-PARENS-FIX
+				# Le moteur renvoie `IFNULL(col,'')='' OR col IN (...)` SANS parentheses.
+				# Concatene par " and ", cet OR avale la jointure, le docstatus et la
+				# plage de dates -> produit cartesien -> OOM gunicorn -> 502.
+				conditions.append(f"({match_cond})")
 
 		engine.build_filter_conditions(flt, conditions)
 
