@@ -398,8 +398,22 @@ class CookieManager:
 		if not frappe.local.session.get("sid"):
 			return
 
-		if frappe.session.sid:
+		# GATE-GUEST-COOKIE-FIX: ne jamais ecrire `sid=Guest` dans le navigateur.
+		# Sans cette garde, une requete sans cookie (ou avec un sid inconnu)
+		# declenche start_as_guest() puis ce init_cookies(), qui emet
+		# `Set-Cookie: sid=Guest; Max-Age=25200`. Le cookie de session est alors
+		# ecrase pour 7 h, et toutes les requetes suivantes partent en Guest ->
+		# 403 PermissionError sur savedocs / make_mapped_doc / search_link.
+		# C'est la cause commune des 403 « varies selon les documents ».
+		if frappe.session.sid and frappe.session.sid != "Guest":
 			self.set_cookie("sid", frappe.session.sid, max_age=get_expiry_in_seconds(), httponly=True)
+
+		# GATE-GUEST-COOKIE-CLEANUP: si le navigateur envoie encore un cookie
+		# `sid=Guest` (pose avant ce correctif, valable 7 h), le supprimer pour
+		# que le client reparte proprement et se reconnecte.
+		elif frappe.session.sid == "Guest" and getattr(frappe.local, "request", None):
+			if frappe.local.request.cookies.get("sid") == "Guest":
+				frappe.local.cookie_manager.delete_cookie("sid")
 
 	def set_cookie(
 		self,
