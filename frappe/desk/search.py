@@ -230,6 +230,22 @@ def search_widget(
 
 		return values
 
+	# GATE-SEARCH-LINK-PERM-FIX: un Link field dont la cible n'est pas lisible
+	# doit proposer une liste vide, pas faire echouer la requete en 403 (ce qui
+	# casse la page entiere). On verifie la permission AVANT d'interroger la base.
+	# `parent_doctype` est requis pour les tables enfants (permission du parent).
+	#
+	# EXCEPTION DocType : l'appel get_list plus bas passe
+	# `ignore_permissions=doctype == "DocType"`. DocType est une meta-table que
+	# tout utilisateur peut lire a travers les Link fields ; exiger `select`
+	# dessus casse le champ « Quotation To » / « Devis pour », qui est un Link
+	# vers DocType avec link_filters -> liste VIDE pour tout role non admin.
+	# Le garde doit refleter EXACTEMENT la condition de get_list.
+	if doctype != "DocType" and not frappe.has_permission(
+		doctype, "select", parent_doctype=reference_doctype
+	):
+		return []
+
 	meta = frappe.get_meta(doctype)
 
 	include_disabled = False
@@ -307,11 +323,15 @@ def search_widget(
 		formatted_fields.append(_relevance)
 		order_by = f"_relevance desc, {order_by}"
 
+	# GATE-SEARCH-LINK-PERM-FIX: pour une table enfant, get_list doit recevoir
+	# `parent_doctype`, sinon check_select_permission() ne peut pas resoudre la
+	# permission du parent et leve PermissionError -> 403.
 	values = frappe.get_list(
 		doctype,
 		filters=filters,
 		fields=formatted_fields,
 		or_filters=or_filters,
+		parent_doctype=reference_doctype if frappe.is_table(doctype) else None,
 		# translated doctypes are matched and paged in Python below, so the whole set is fetched
 		limit_start=0 if meta.translated_doctype else start,
 		limit_page_length=None if meta.translated_doctype else page_length,
