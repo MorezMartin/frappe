@@ -132,7 +132,11 @@ def get_value(
 	:param fieldname: Field to be returned (default `name`)
 	:param filters: dict or string for identifying the record"""
 
-	if not frappe.has_permission(doctype, parent_doctype=parent):
+	# GATE-SEARCH-LINK-PERM-FIX: DocType est une meta-table publique — un Link
+	# vers DocType (« Devis pour » / quotation_to) doit pouvoir resoudre son nom
+	# meme si l'utilisateur n'a pas de DocPerm sur DocType. Sans cette exception,
+	# get_value leve PermissionError et le desk VIDE le champ.
+	if doctype != "DocType" and not frappe.has_permission(doctype, parent_doctype=parent):
 		frappe.throw(_("No permission for {0}").format(_(doctype)), frappe.PermissionError)
 
 	filters = get_safe_filters(filters)
