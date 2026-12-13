@@ -229,7 +229,7 @@ class EmailServer:
 		if uid_validity is None:
 			frappe.flags.initial_sync = True
 
-		if not uid_validity or uid_validity != current_uid_validity:
+		if not uid_validity or str(uid_validity) != str(current_uid_validity):
 			# uidvalidity changed & all email uids are reindexed by server
 			frappe.db.set_value(
 				"Communication",
