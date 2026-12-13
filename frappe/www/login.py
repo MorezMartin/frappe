@@ -31,10 +31,16 @@ def get_context(context):
 
 	if frappe.session.user != "Guest":
 		if not redirect_to:
+			# GATE-DESK-LANDING: un System User repart TOUJOURS vers /desk.
+			# get_default_path() (apps.get_default_path -> "default app" du site) resout vers
+			# l'espace de travail par defaut, que helpdesk (installe, route /help) capte des
+			# qu'il est present : la landing de login devenait donc /help. Le routeur desk
+			# choisit ensuite le workspace ; le "default app" par utilisateur est
+			# volontairement ignore ici (decision Marty 13/12).
 			if frappe.session.data.user_type == "Website User":
 				redirect_to = get_default_path() or get_home_page()
 			else:
-				redirect_to = get_default_path() or "/desk"
+				redirect_to = "/desk"
 
 		if redirect_to != "login":
 			frappe.local.flags.redirect_location = redirect_to
