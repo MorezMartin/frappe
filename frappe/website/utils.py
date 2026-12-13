@@ -47,6 +47,14 @@ def find_first_image(html):
 
 
 def can_cache(no_cache=False):
+	# GATE-CACHE-USER-SAFE: le HTML de page ne doit jamais etre mis en cache ni resservi a
+	# un utilisateur connecte. La cle de cache (prefixe + path + lang) ne contient pas
+	# l'utilisateur : le HTML rendu pour un Guest/Website User (avatar sans entree "Desk")
+	# etait resservi au System User pendant le TTL de 30 min, et le nom d'un utilisateur
+	# fuyait vers un autre. Place avant toute autre logique de cache : aucun flag existant
+	# (force_website_cache compris) ne doit pouvoir rouvrir le cache a une session.
+	if frappe.session.user != "Guest":
+		return False
 	if frappe.flags.force_website_cache:
 		return True
 	if frappe.conf.disable_website_cache or frappe.conf.developer_mode:
